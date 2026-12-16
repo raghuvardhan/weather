@@ -39,7 +39,7 @@
           <div>
             <p class="now-temp">{{ t(b.current.temp) }}<span>°{{ u() === 'metric' ? 'C' : 'F' }}</span></p>
             <p class="now-desc">{{ cap(b.current.condition.description) }}</p>
-            <p class="muted">Feels like {{ t(b.current.feelsLike) }}° · H {{ t(b.daily.length ? b.daily[0].max : b.current.tempMax) }}° L {{ t(b.daily.length ? b.daily[0].min : b.current.tempMin) }}°</p>
+            <p class="muted">Feels like {{ t(b.current.feelsLike) }}° · H {{ t(v.today ? v.today.max : b.current.tempMax) }}° L {{ t(v.today ? v.today.min : b.current.tempMin) }}°</p>
           </div>
         </div>
       </section>

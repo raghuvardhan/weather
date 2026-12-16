@@ -28,7 +28,9 @@ export class AppComponent implements OnInit, OnDestroy {
     const b = this.d();
     if (!b) return null;
     const c = b.current, tz = c.timezone, u = this.u();
-    const lo = Math.min(...b.daily.map(x => x.min)), hi = Math.max(...b.daily.map(x => x.max));
+    // Today's range should include the temperature right now, not just the hours still to come.
+    const daily = b.daily.map((x, i) => i === 0 ? { ...x, min: Math.min(x.min, c.temp), max: Math.max(x.max, c.temp) } : x);
+    const lo = Math.min(...daily.map(x => x.min)), hi = Math.max(...daily.map(x => x.max));
     const span = Math.max(hi - lo, 1);
     return {
       placeLine: [b.place.state, b.place.country].filter(Boolean).join(', '),
@@ -37,7 +39,8 @@ export class AppComponent implements OnInit, OnDestroy {
       visibility: u === 'imperial' ? `${(c.visibility / 1609).toFixed(1)} mi` : `${(c.visibility / 1000).toFixed(1)} km`,
       sunrise: clock(c.sunrise, tz), sunset: clock(c.sunset, tz),
       daylight: daylight(c.sunrise, c.sunset),
-      days: b.daily.map(x => ({
+      today: daily[0],
+      days: daily.map(x => ({
         ...x,
         label: weekday(x.dt, tz, c.dt),
         left: ((x.min - lo) / span) * 100,
