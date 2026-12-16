@@ -49,9 +49,9 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     this.L = L;
     this.map = L.map(this.el.nativeElement, { zoomControl: true, scrollWheelZoom: false, attributionControl: true })
       .setView([this.lat(), this.lon()], 8);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 18, subdomains: 'abcd',
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.map);
     this.marker = L.circleMarker([this.lat(), this.lon()], { radius: 7, weight: 3, color: '#fff', fillColor: '#2563eb', fillOpacity: 1 }).addTo(this.map);
     this.setLayer(this.layer());
