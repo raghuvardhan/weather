@@ -1,27 +1,46 @@
 # Weather
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.2.6.
+A fast, single-page weather dashboard built with Angular 17 and the free OpenWeather APIs.
 
-## Development server
+**Live:** https://raghuvardhan.github.io/weather/
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Features
 
-## Code scaffolding
+- Search any city with as-you-type suggestions (keyboard friendly), or use your current location
+- Current conditions with feels-like temperature, high and low
+- Next 24 hours as a temperature curve with chance of rain
+- 5-day forecast with temperature range bars
+- Wind, humidity, sunrise and sunset, pressure and visibility
+- Air quality index with PM2.5, PM10, O₃ and NO₂
+- Interactive map with rain, cloud and temperature layers (Leaflet, loaded on demand)
+- °C / °F toggle, recent places and units remembered between visits
+- Background tint follows the sky at the selected place, including night
+- Responsive layout, accessible labels, and respect for reduced-motion settings
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## How it works
 
-## Build
+All data comes from four free OpenWeather endpoints:
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+| Data | Endpoint |
+| --- | --- |
+| City search and reverse lookup | `geo/1.0/direct`, `geo/1.0/reverse` |
+| Current conditions | `data/2.5/weather` |
+| Hourly and daily forecast | `data/2.5/forecast` (3-hour steps, grouped into days in the city's time zone) |
+| Air quality | `data/2.5/air_pollution` |
 
-## Running unit tests
+State lives in a single signal-based `WeatherService` (`src/app/core`). Each city change cancels any in-flight request, so fast searches never show stale results.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Develop
 
-## Running end-to-end tests
+```bash
+npm install
+npm start            # http://localhost:4200
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+Set your own key in `src/environments/environment*.ts` (`openWeatherApiKey`). Keys used in a browser are always visible to visitors, so use a free key that has no billing attached.
 
-## Further help
+## Deploy
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```bash
+npm run deploy       # builds with base href /weather/ and publishes dist/ to the gh-pages branch
+```
