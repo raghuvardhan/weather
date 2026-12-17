@@ -28,10 +28,12 @@
             ],
             "styles": [
               "src/styles.css",
-              "./node_modules/@fortawesome/fontawesome-free/css/all.min.css"
-
+              "node_modules/leaflet/dist/leaflet.css"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "leaflet"
+            ]
           },
           "configurations": {
             "production": {
@@ -43,8 +45,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -53,7 +55,15 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              }
             },
             "development": {
               "buildOptimizer": false,
@@ -97,8 +107,7 @@
             ],
             "styles": [
               "src/styles.css",
-              "./node_modules/@fortawesome/fontawesome-free/css/all.min.css"
-
+              "node_modules/leaflet/dist/leaflet.css"
             ],
             "scripts": []
           }

@@ -1,13 +1,140 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>Weather App</title>
-    <base href="/">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-  </head>
-  <body>
-    <router-outlet></router-outlet>
-  </body>
-</html>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="./" aria-label="Weather, home">
+      <img src="assets/logo.png" alt="" width="32" height="32">
+      <span>Weather</span>
+    </a>
+    <wx-search class="topbar-search"/>
+    <div class="segmented units" role="group" aria-label="Units">
+      <button type="button" [attr.aria-pressed]="u() === 'metric'" (click)="wx.setUnits('metric')">°C</button>
+      <button type="button" [attr.aria-pressed]="u() === 'imperial'" (click)="wx.setUnits('imperial')">°F</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell" aria-live="polite" [attr.aria-busy]="wx.loading()">
+  @if (wx.error(); as err) {
+    <div class="banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="link-btn" (click)="d() ? wx.refresh() : wx.start()">Try again</button>
+    </div>
+  }
+
+  @if (d(); as b) {
+    @if (view(); as v) {
+    <div class="grid" [class.dim]="wx.loading()">
+      <!-- Current conditions -->
+      <section class="card now" aria-labelledby="place-name">
+        <div class="now-head">
+          <div>
+            <h1 id="place-name">{{ b.place.name }}</h1>
+            <p class="muted">{{ v.placeLine }} · {{ v.localTime }} local time</p>
+          </div>
+          <button type="button" class="icon-btn" (click)="wx.refresh()" [disabled]="wx.loading()" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" [class.spin]="wx.loading()" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
+          </button>
+        </div>
+        <div class="now-main">
+          <img class="now-icon" [src]="icon(b.current.condition.icon, 4)" [alt]="b.current.condition.description" width="140" height="140">
+          <div>
+            <p class="now-temp">{{ t(b.current.temp) }}<span>°{{ u() === 'metric' ? 'C' : 'F' }}</span></p>
+            <p class="now-desc">{{ cap(b.current.condition.description) }}</p>
+            <p class="muted">Feels like {{ t(b.current.feelsLike) }}° · H {{ t(v.today ? v.today.max : b.current.tempMax) }}° L {{ t(v.today ? v.today.min : b.current.tempMin) }}°</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5-day forecast -->
+      <section class="card days" aria-labelledby="days-title">
+        <h2 class="card-title" id="days-title">5-day forecast</h2>
+        <ul class="day-list">
+          @for (day of v.days; track day.dt) {
+            <li>
+              <span class="day-name">{{ day.label }}</span>
+              <img [src]="icon(day.condition.icon)" [alt]="day.condition.description" width="40" height="40">
+              <span class="day-pop">{{ day.pop >= 0.1 ? (day.pop * 100 | number:'1.0-0') + '%' : '' }}</span>
+              <span class="day-lo">{{ t(day.min) }}°</span>
+              <span class="range" aria-hidden="true"><span [style.left.%]="day.left" [style.width.%]="day.width"></span></span>
+              <span class="day-hi">{{ t(day.max) }}°</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <!-- Next 24 hours -->
+      <section class="card hourly" aria-labelledby="hourly-title">
+        <h2 class="card-title" id="hourly-title">Next 24 hours</h2>
+        <wx-hourly-chart [points]="b.hourly" [units]="u()" [tz]="b.current.timezone"/>
+      </section>
+
+      <!-- Details -->
+      <section class="details" aria-label="Details">
+        <div class="card stat">
+          <h3>Wind</h3>
+          <p class="stat-value">{{ v.wind }}</p>
+          <p class="muted">From the {{ v.windDir }}
+            <svg class="wind-arrow" viewBox="0 0 24 24" [style.transform]="'rotate(' + (b.current.windDeg + 180) + 'deg)'" aria-hidden="true"><path d="M12 3v18m0-18-5 5m5-5 5 5"/></svg>
+          </p>
+        </div>
+        <div class="card stat">
+          <h3>Humidity</h3>
+          <p class="stat-value">{{ b.current.humidity }}%</p>
+          <div class="meter" aria-hidden="true"><span [style.width.%]="b.current.humidity"></span></div>
+        </div>
+        <div class="card stat">
+          <h3>Sun</h3>
+          <dl class="sun">
+            <div><dt>Sunrise</dt><dd>{{ v.sunrise }}</dd></div>
+            <div><dt>Sunset</dt><dd>{{ v.sunset }}</dd></div>
+          </dl>
+          <p class="muted">{{ v.daylight }}</p>
+        </div>
+        <div class="card stat">
+          <h3>Pressure</h3>
+          <p class="stat-value">{{ b.current.pressure }} <small>hPa</small></p>
+          <p class="muted">Visibility {{ v.visibility }}</p>
+        </div>
+      </section>
+
+      <!-- Air quality -->
+      <section class="card air" aria-labelledby="air-title">
+        <h2 class="card-title" id="air-title">Air quality</h2>
+        @if (b.air; as a) {
+          <div class="air-main">
+            <span class="aqi-badge" [attr.data-aqi]="a.aqi">{{ a.aqi }}</span>
+            <div>
+              <p class="air-label">{{ aqiLabels[a.aqi] }}</p>
+              <p class="muted">{{ aqiAdvice[a.aqi] }}</p>
+            </div>
+          </div>
+          <div class="aqi-scale" aria-hidden="true">
+            @for (n of [1,2,3,4,5]; track n) { <span [attr.data-aqi]="n" [class.on]="n === a.aqi"></span> }
+          </div>
+          <dl class="pollutants">
+            <div><dt>PM2.5</dt><dd>{{ a.pm2_5 | number:'1.0-1' }}</dd></div>
+            <div><dt>PM10</dt><dd>{{ a.pm10 | number:'1.0-1' }}</dd></div>
+            <div><dt>O₃</dt><dd>{{ a.o3 | number:'1.0-0' }}</dd></div>
+            <div><dt>NO₂</dt><dd>{{ a.no2 | number:'1.0-1' }}</dd></div>
+          </dl>
+          <p class="muted tiny">Concentrations in µg/m³</p>
+        } @else {
+          <p class="muted">Air quality data isn't available for this place.</p>
+        }
+      </section>
+
+      <!-- Map -->
+      <section class="card map-card">
+        <wx-map [lat]="b.place.lat" [lon]="b.place.lon"/>
+      </section>
+    </div>
+    }
+  } @else if (!wx.error()) {
+    <div class="grid skeleton" aria-label="Loading weather">
+      <div class="card now"></div><div class="card days"></div><div class="card hourly"></div>
+    </div>
+  }
+</main>
+
+<footer class="shell site-footer">
+  <p>Data from <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeather</a>. Built with Angular by <a href="https://raghuvardhan.github.io">Raghuvardhan Karanam</a> · <a href="https://github.com/raghuvardhan/weather" target="_blank" rel="noopener">Source</a></p>
+</footer>
